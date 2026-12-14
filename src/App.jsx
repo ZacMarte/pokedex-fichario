@@ -17,8 +17,9 @@ import { supabase } from './supabase';
 import { signIn, signUp, signOut } from './auth';
 import AlbumBook from './AlbumBook';
 import LandingPage from './LandingPage';
-import { GenerationBadges } from './Badges'; // <-- Importa o componente que vai dentro dos cards
+import { GenerationBadges } from './Badges';
 import { exportMissingToExcel } from './exportMissing';
+import { exportMissingToPDF } from './exportMissingPDF';
 import HeroShowcase from './HeroShowcase';
 
 const GENERATIONS = [
@@ -588,7 +589,6 @@ function App() {
                           </div>
                           <ProgressBar value={progress} color={gen.accent} />
                           
-                          {/* INSÍGNIAS DENTRO DO CARD */}
                           <GenerationBadges gen={gen} owned={owned} />
 
                           <div className="generation-bottom">
@@ -647,13 +647,22 @@ function App() {
                   
                   <div style={{ display: 'flex', gap: '12px', alignItems: 'center', width: '100%', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                     {filter === 'missing' && currentGenPokemon.length > 0 && (
-                      <button 
-                        className="btn-export-excel"
-                        onClick={() => exportMissingToExcel(currentGenPokemon)}
-                        title="Baixar planilha formatada com os Pokémons faltantes"
-                      >
-                        <Download size={16} /> Exportar Planilha
-                      </button>
+                      <>
+                        <button 
+                          className="btn-export-excel"
+                          onClick={() => exportMissingToExcel(currentGenPokemon)}
+                          title="Baixar planilha formatada com os Pokémons faltantes"
+                        >
+                          <Download size={16} /> Exportar Planilha
+                        </button>
+                        <button 
+                          className="btn-export-excel"
+                          onClick={() => exportMissingToPDF(currentGenPokemon)}
+                          title="Baixar PDF com cartas para imprimir"
+                        >
+                          <Download size={16} /> Baixar Cartas (PDF)
+                        </button>
+                      </>
                     )}
                     
                     <label className="search-box">
