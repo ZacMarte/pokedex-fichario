@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Book,
   Check,
+  CheckCheck,
   ChevronRight,
   LogOut,
   Search,
@@ -11,6 +12,7 @@ import {
   Sun,
   Moon,
   Download,
+  X,
 } from 'lucide-react';
 import pokemonNames from './data/en.json';
 import { supabase } from './supabase';
@@ -351,6 +353,30 @@ function App() {
     return next;
   });
 
+  // Marca todos os Pokémon atualmente visíveis (respeita filtro + busca)
+  const markAllVisible = () => {
+    if (!currentGenPokemon.length) return;
+    setOwned((previous) => {
+      const next = new Set(previous);
+      currentGenPokemon.forEach((p) => next.add(p.id));
+      return next;
+    });
+    setToast(`${currentGenPokemon.length} Pokémon marcados como capturados.`);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  // Desmarca todos os Pokémon atualmente visíveis (respeita filtro + busca)
+  const unmarkAllVisible = () => {
+    if (!currentGenPokemon.length) return;
+    setOwned((previous) => {
+      const next = new Set(previous);
+      currentGenPokemon.forEach((p) => next.delete(p.id));
+      return next;
+    });
+    setToast(`${currentGenPokemon.length} Pokémon desmarcados.`);
+    setTimeout(() => setToast(null), 2500);
+  };
+
   const setGeneration = (generation) => {
     setIsAlbumOpen(false);
     setSelectedGen(generation);
@@ -676,6 +702,30 @@ function App() {
                     </label>
                   </div>
                 </div>
+
+                {/* Barra de ações em massa — age sobre os Pokémon visíveis */}
+                {currentGenPokemon.length > 0 && (
+                  <div className="bulk-actions">
+                    <span className="bulk-label">
+                      Ações em massa ({currentGenPokemon.length} visíveis):
+                    </span>
+                    <button
+                      className="bulk-btn bulk-btn--mark"
+                      onClick={markAllVisible}
+                      title="Marcar todos os Pokémon visíveis como capturados"
+                    >
+                      <CheckCheck size={15} /> Marcar todas
+                    </button>
+                    <button
+                      className="bulk-btn bulk-btn--unmark"
+                      onClick={unmarkAllVisible}
+                      title="Desmarcar todos os Pokémon visíveis"
+                    >
+                      <X size={15} /> Desmarcar todas
+                    </button>
+                  </div>
+                )}
+
                 <div className="grid-caption">
                   <span>Nº · NOME</span>
                   <span>TOQUE EM UM POKÉMON PARA MARCAR</span>
